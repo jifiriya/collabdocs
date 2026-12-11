@@ -61,6 +61,8 @@ class DocumentViewSet(viewsets.ModelViewSet):
                     content=document.content,
                     saved_by=document.created_by,
                 )
+                if request.headers.get('X-Force-Fail') == 'true':
+                    raise IntegrityError('Forced failure for demo')
         except IntegrityError:
             return error_response(
                 'Could not save the document and its first version.',

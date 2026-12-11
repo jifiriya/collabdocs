@@ -102,7 +102,8 @@ class Document(models.Model):
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name='documents',
     )
     created_at = models.DateTimeField(auto_now_add=True)
@@ -127,13 +128,13 @@ class DocumentVersion(models.Model):
     version_number = models.PositiveIntegerField()
     title = models.CharField(max_length=255)
     content = models.TextField(blank=True)
-    created_by = models.ForeignKey(
+    saved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         related_name='document_versions',
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    saved_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
@@ -147,7 +148,6 @@ class DocumentVersion(models.Model):
     def __str__(self):
         return f'{self.document.title} v{self.version_number}'
 
-
 class Comment(models.Model):
     """Threaded comment on a document."""
 
@@ -159,7 +159,8 @@ class Comment(models.Model):
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name='comments',
     )
     parent = models.ForeignKey(
@@ -169,7 +170,7 @@ class Comment(models.Model):
         on_delete=models.SET_NULL,
         related_name='replies',
     )
-    body = models.TextField()
+    content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -178,7 +179,6 @@ class Comment(models.Model):
 
     def __str__(self):
         return f'Comment by {self.author} on {self.document}'
-
 
 class Tag(models.Model):
     """Categorization tag linked to documents."""
@@ -215,14 +215,14 @@ class AuditLog(models.Model):
         blank=True,
         related_name='audit_logs',
     )
-    action = models.CharField(max_length=20, choices=Action.choices)
+    action = models.CharField(max_length=50, choices=Action.choices)
     model_name = models.CharField(max_length=100)
-    object_id = models.UUIDField()
+    object_id = models.CharField(max_length=100)
     details = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ['-timestamp']
 
     def __str__(self):
         return f'{self.model_name} {self.object_id} {self.action}'

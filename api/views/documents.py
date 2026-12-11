@@ -1,13 +1,14 @@
 import uuid
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.decorators import action
 
-from api.models import Document, DocumentVersion
-from api.serializers.documents import DocumentSerializer
+from api.models import Document, DocumentVersion, Tag
+from api.serializers.documents import DocumentSerializer, DocumentVersionSerializer
 from api.utils import error_response
 
 
@@ -90,4 +91,52 @@ class DocumentViewSet(viewsets.ModelViewSet):
                 'Version conflict, please retry.',
                 status.HTTP_409_CONFLICT,
             )
+        return Response(self.get_serializer(document).data)
+
+    @action(detail=True, methods=['get'], url_path='versions')
+    def versions(self, request, pk=None):
+        document = self.get_object()
+        versions = (
+            document.versions
+            .select_related('saved_by')
+            .order_by('version_number')
+        )
+        serializer = DocumentVersionSerializer(versions, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['get'], url_path='stats')
+    def stats(self, request, pk=None):
+        document = self.get_object()
+        data = Document.objects.filter(pk=document.pk).aggregate(
+            version_count=Count('versions', distinct=True),
+            comment_count=Count('comments', distinct=True),
+            contributor_count=Count('versions__saved_by', distinct=True),
+        )
+        return Response({'document': str(document.id), **data})
+
+    @action(detail=True, methods=['post'], url_path='tags')
+    def tags(self, request, pk=None):
+        document = self.get_object()
+        names = request.data.get('tags')
+        if not isinstance(names, list) or not names:
+            return error_response(
+                'Send a non-empty list, e.g. {"tags": ["python"]}.',
+                status.HTTP_400_BAD_REQUEST,
+            )
+        cleaned = {str(n).strip() for n in names if str(n).strip()}
+        if not cleaned:
+            return error_response(
+                'Tag names cannot be blank.',
+                status.HTTP_400_BAD_REQUEST,
+            )
+        with transaction.atomic():
+            for name in cleaned:
+                tag, _ = Tag.objects.get_or_create(name=name)
+                tag.documents.add(document)
+        document = (
+            Document.objects
+            .select_related('workspace', 'created_by')
+            .prefetch_related('tags')
+            .get(pk=document.pk)
+        )
         return Response(self.get_serializer(document).data)

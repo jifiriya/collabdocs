@@ -129,8 +129,9 @@ class DocumentViewSet(viewsets.ModelViewSet):
                 'Tag names cannot be blank.',
                 status.HTTP_400_BAD_REQUEST,
             )
+        already_tagged = set(document.tags.values_list('name', flat=True))
         with transaction.atomic():
-            for name in cleaned:
+            for name in cleaned - already_tagged:
                 tag, _ = Tag.objects.get_or_create(name=name)
                 tag.documents.add(document)
         document = (

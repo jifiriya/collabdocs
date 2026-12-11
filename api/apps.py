@@ -6,5 +6,4 @@ class ApiConfig(AppConfig):
     name = 'api'
 
     def ready(self):
-        # Person B: import api.signals here once Document post_save signal is added
-        pass
+        import api.signals  # noqa: F401

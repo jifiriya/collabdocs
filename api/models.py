@@ -1,22 +1,20 @@
 import uuid
 
-from django.conf import settings
-from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
-class User(AbstractUser):
-    """Custom user model using UUID primary key."""
+class User(models.Model):
+    """Plain user model matching the brief."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    email = models.EmailField(unique=True)
-    bio = models.TextField(blank=True)
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    email = models.CharField(max_length=254, unique=True)
+    phone = models.CharField(max_length=15, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.username
-
+        return f'{self.first_name} {self.last_name}'.strip()
 
 class Workspace(models.Model):
     """Collaborative workspace owned by a user."""
@@ -25,7 +23,7 @@ class Workspace(models.Model):
     name = models.CharField(max_length=150)
     description = models.TextField(blank=True)
     owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.CASCADE,
         related_name='owned_workspaces',
     )
@@ -55,7 +53,7 @@ class WorkspaceMember(models.Model):
         related_name='members',
     )
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.CASCADE,
         related_name='workspace_memberships',
     )
@@ -101,7 +99,7 @@ class Document(models.Model):
         default=Status.DRAFT,
     )
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.SET_NULL,
         null=True,
         related_name='documents',
@@ -129,7 +127,7 @@ class DocumentVersion(models.Model):
     title = models.CharField(max_length=255)
     content = models.TextField(blank=True)
     saved_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.SET_NULL,
         null=True,
         related_name='document_versions',
@@ -158,7 +156,7 @@ class Comment(models.Model):
         related_name='comments',
     )
     author = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.SET_NULL,
         null=True,
         related_name='comments',
@@ -209,7 +207,7 @@ class AuditLog(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     actor = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
+        'User',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

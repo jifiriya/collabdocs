@@ -4,7 +4,7 @@ from api.models import Comment
 
 
 class CommentSerializer(serializers.ModelSerializer):
-    author_username = serializers.CharField(source='author.username', read_only=True)
+    author_name = serializers.StringRelatedField(source='author', read_only=True)
     replies = serializers.SerializerMethodField()
 
     class Meta:

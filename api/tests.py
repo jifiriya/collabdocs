@@ -8,32 +8,34 @@ class PersonADay1Tests(APITestCase):
     """Tests for Person A's Day 1 endpoints: Users, Workspaces, Members, Stats, and Tags."""
 
     def setUp(self):
-        self.owner = User.objects.create_user(
-            username='alice',
+        self.owner = User.objects.create(
+            first_name='Alice',
+            last_name='Owner',
             email='alice@example.com',
-            password='password123',
+            phone='9000000001',
         )
-        self.collaborator = User.objects.create_user(
-            username='bob',
+        self.collaborator = User.objects.create(
+            first_name='Bob',
+            last_name='Collab',
             email='bob@example.com',
-            password='password123',
+            phone='9000000002',
         )
 
     def test_create_user_and_filter(self):
         response = self.client.post(
             '/api/users/',
             {
-                'username': 'charlie',
+                'first_name': 'Charlie',
+                'last_name': 'Dev',
                 'email': 'CHARLIE@example.com',
-                'password': 'password123',
-                'bio': 'Backend dev',
+                'phone': '9000000003',
             },
             format='json',
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['email'], 'charlie@example.com')
 
-        list_response = self.client.get('/api/users/?username=char')
+        list_response = self.client.get('/api/users/?name=char')
         self.assertEqual(list_response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(list_response.data), 1)
 

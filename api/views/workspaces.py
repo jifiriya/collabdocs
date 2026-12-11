@@ -151,7 +151,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         member.save(update_fields=['role'])
         return Response(WorkspaceMemberSerializer(member).data, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['get'], url_path='stats')
+    @action(detail=True, methods=['get'], url_path='summary')
     def stats(self, request, pk=None):
         """Return aggregated workspace member and document statistics."""
         workspace = self.get_object()
@@ -160,7 +160,10 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         role_breakdown = list(
             workspace.members.values('role').annotate(count=Count('id')).order_by('role')
         )
-        document_totals = workspace.documents.aggregate(total_documents=Count('id'))
+        document_totals = workspace.documents.aggregate(
+            total_documents=Count('id', distinct=True),
+            total_comments=Count('comments', distinct=True),
+        )
         status_breakdown = list(
             workspace.documents.values('status').annotate(count=Count('id')).order_by('status')
         )
@@ -175,6 +178,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
                 'members_by_role': role_breakdown,
                 'member_ids': [str(uid) for uid in member_ids],
                 'total_documents': document_totals['total_documents'],
+                'total_comments': document_totals['total_comments'],
                 'documents_by_status': status_breakdown,
             },
             status=status.HTTP_200_OK,

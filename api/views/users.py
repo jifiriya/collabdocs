@@ -1,5 +1,5 @@
 from django.db import IntegrityError
-from django.db.models import Count
+from django.db.models import Count, Q
 from rest_framework import status, viewsets
 from rest_framework.response import Response
 
@@ -16,28 +16,27 @@ class UserViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = User.objects.annotate(
             owned_workspaces_count=Count('owned_workspaces', distinct=True),
-        ).order_by('-date_joined')
+        ).order_by('-created_at')
 
         params = self.request.query_params
-        username = params.get('username')
-        if username:
-            queryset = queryset.filter(username__icontains=username)
+
+        name = params.get('name')
+        if name:
+            queryset = queryset.filter(
+                Q(first_name__icontains=name) | Q(last_name__icontains=name)
+            )
 
         email = params.get('email')
         if email:
             queryset = queryset.filter(email__icontains=email)
 
-        is_active = params.get('is_active')
-        if is_active is not None:
-            queryset = queryset.filter(is_active=is_active.lower() in ('true', '1', 'yes'))
+        created_after = params.get('created_after')
+        if created_after:
+            queryset = queryset.filter(created_at__gte=created_after)
 
-        joined_after = params.get('joined_after')
-        if joined_after:
-            queryset = queryset.filter(date_joined__gte=joined_after)
-
-        joined_before = params.get('joined_before')
-        if joined_before:
-            queryset = queryset.filter(date_joined__lte=joined_before)
+        created_before = params.get('created_before')
+        if created_before:
+            queryset = queryset.filter(created_at__lte=created_before)
 
         ids = params.get('ids')
         if ids:
@@ -53,5 +52,8 @@ class UserViewSet(viewsets.ModelViewSet):
         try:
             user = serializer.save()
         except IntegrityError:
-            return error_response('A user with this username or email already exists.', status.HTTP_409_CONFLICT)
+            return error_response(
+                'A user with this email or phone already exists.',
+                status.HTTP_409_CONFLICT,
+            )
         return Response(self.get_serializer(user).data, status=status.HTTP_201_CREATED)

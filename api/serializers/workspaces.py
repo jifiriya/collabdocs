@@ -6,8 +6,8 @@ from api.models import User, Workspace, WorkspaceMember
 class WorkspaceMemberSerializer(serializers.ModelSerializer):
     """Serializer for workspace membership records."""
 
-    username = serializers.CharField(source='user.username', read_only=True)
-    email = serializers.EmailField(source='user.email', read_only=True)
+    user_name = serializers.StringRelatedField(source='user', read_only=True)
+    email = serializers.CharField(source='user.email', read_only=True)
     workspace_name = serializers.CharField(source='workspace.name', read_only=True)
 
     class Meta:
@@ -17,7 +17,7 @@ class WorkspaceMemberSerializer(serializers.ModelSerializer):
             'workspace',
             'workspace_name',
             'user',
-            'username',
+            'user_name',
             'email',
             'role',
             'joined_at',
@@ -39,7 +39,7 @@ class WorkspaceSerializer(serializers.ModelSerializer):
     """Serializer for Workspace CRUD with owner details and member count."""
 
     owner = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
-    owner_username = serializers.CharField(source='owner.username', read_only=True)
+    owner_name = serializers.StringRelatedField(source='owner', read_only=True)
     member_count = serializers.SerializerMethodField()
 
     class Meta:
@@ -49,7 +49,7 @@ class WorkspaceSerializer(serializers.ModelSerializer):
             'name',
             'description',
             'owner',
-            'owner_username',
+            'owner_name',
             'is_active',
             'member_count',
             'created_at',

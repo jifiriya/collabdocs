@@ -9,7 +9,7 @@ class CommentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Comment
-        fields = ['id', 'document', 'author', 'author_username', 'parent',
+        fields = ['id', 'document', 'author', 'author_name', 'parent',
                   'content', 'replies', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']
         extra_kwargs = {'author': {'required': True, 'allow_null': False}}

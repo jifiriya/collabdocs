@@ -4,7 +4,7 @@ Backend API for CollabDocs: workspaces, collaborators, versioned documents, thre
 
 ## Demo video
 
-Link: _add your Loom or Google Drive link here_
+Link: https://drive.google.com/file/d/1mTOne_IaIJzpSqaQtiW1Pb8Ov-AZlH1a/view?usp=drive_link
 
 ## Tech stack
 

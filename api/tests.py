@@ -98,10 +98,11 @@ class PersonADay1Tests(APITestCase):
             created_by=self.owner,
         )
 
-        response = self.client.get(f'/api/workspaces/{workspace.id}/stats/')
+        response = self.client.get(f'/api/workspaces/{workspace.id}/summary/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['total_members'], 1)
         self.assertEqual(response.data['total_documents'], 1)
+        self.assertEqual(response.data['total_comments'], 0)
         self.assertEqual(response.data['member_ids'], [str(self.owner.id)])
 
     def test_tags_crud_and_document_link(self):

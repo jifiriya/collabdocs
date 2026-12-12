@@ -20,7 +20,7 @@ class Workspace(models.Model):
     """Collaborative workspace owned by a user."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField(max_length=150)
+    name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     owner = models.ForeignKey(
         'User',
@@ -182,7 +182,7 @@ class Tag(models.Model):
     """Categorization tag linked to documents."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=100, unique=True)
     documents = models.ManyToManyField(
         Document,
         related_name='tags',
